@@ -340,6 +340,84 @@
       display: block;
     }
 
+    .batch-panel {
+      display: none;
+      flex-direction: column;
+      gap: 0.6rem;
+      border-top: 1px solid var(--line);
+      padding-top: 0.8rem;
+    }
+    .batch-panel.open { display: flex; }
+
+    .batch-drop {
+      position: relative;
+      border: 1px dashed var(--line);
+      padding: 0.7rem 1rem;
+      cursor: pointer;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--ink-dim);
+      letter-spacing: 0.05em;
+      transition: border-color 0.15s;
+    }
+    .batch-drop:hover, .batch-drop.drag-over { border-color: var(--accent2); color: var(--accent); }
+    .batch-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+    #batch-queue {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .batch-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--ink-dim);
+      padding: 0.25rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .batch-item:last-child { border-bottom: none; }
+
+    .batch-item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .batch-status {
+      flex-shrink: 0;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .batch-status.pending  { color: var(--ink-dim); }
+    .batch-status.analysing,
+    .batch-status.rendering { color: var(--accent2); }
+    .batch-status.done     { color: var(--accent); }
+    .batch-status.error    { color: #e08080; }
+
+    .batch-item-pct {
+      flex-shrink: 0;
+      font-size: 0.6rem;
+      color: var(--accent2);
+      width: 2.4rem;
+      text-align: right;
+    }
+
+    .batch-item-remove {
+      background: none;
+      border: none;
+      color: var(--ink-dim);
+      cursor: pointer;
+      font-size: 0.75rem;
+      padding: 0 0.2rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .batch-item-remove:hover { color: var(--ink); }
+
     footer {
       border-top: 1px solid var(--line);
       padding: 0.6rem 2.4rem;
@@ -388,6 +466,24 @@
             <option value="180">3 min</option>
             <option value="300">5 min</option>
           </select>
+          <button class="secondary" id="btn-batch-toggle">Batch</button>
+        </div>
+
+        <div class="batch-panel" id="batch-panel">
+          <div class="batch-drop" id="batch-drop-zone">
+            <input type="file" id="batch-input" accept="image/*" multiple />
+            <span>Drop images or click to add multiple</span>
+          </div>
+          <div id="batch-queue"></div>
+          <div class="export-row" id="batch-controls" style="display:none">
+            <button class="primary" id="btn-batch-render">Render &amp; Download</button>
+            <select id="batch-dur">
+              <option value="30">30 s each</option>
+              <option value="60" selected>1 min each</option>
+              <option value="120">2 min each</option>
+              <option value="180">3 min each</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>

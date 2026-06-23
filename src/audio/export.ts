@@ -36,26 +36,23 @@ export function encodeWAV(buffer: AudioBuffer): Blob {
   return new Blob([v], { type: 'audio/wav' });
 }
 
-export async function exportWAV(
+export async function renderToBuffer(
   profile: ImageProfile,
   feel: Feel,
   voicing: Voicing,
   mode: Mode,
   durationSecs: number,
   onProgress?: (pct: number) => void,
-): Promise<Blob> {
+): Promise<AudioBuffer> {
   const SR = 44100;
 
   onProgress?.(5);
   const srcBuf = await buildSourceBuffer(profile);
   onProgress?.(20);
 
-  // Use a plain OfflineAudioContext — no Tone.js wrappers, no nested offline issues.
-  // buildAudioChain uses raw Web Audio API so it works identically here as in the live engine.
   const offCtx = new OfflineAudioContext(2, SR * durationSecs, SR);
   const chain = buildAudioChain(offCtx, profile, feel, durationSecs);
 
-  // Drone bed — identical to engine.ts
   const { space } = feel;
   const droneGain = 0.012 + space * 0.008;
   const droneFreq = mtof(profile.root - 12);
@@ -76,7 +73,6 @@ export async function exportWAV(
     osc.stop(durationSecs);
   }
 
-  // Schedule grain/pulse events — same genEvents as engine.ts
   const events = genEvents(profile, feel, voicing, mode, durationSecs);
   for (const ev of events) {
     if (ev.t >= durationSecs) continue;
@@ -139,8 +135,21 @@ export async function exportWAV(
 
   onProgress?.(25);
   const rendered = await offCtx.startRendering();
-  onProgress?.(95);
+  onProgress?.(100);
+  return rendered;
+}
 
+export async function exportWAV(
+  profile: ImageProfile,
+  feel: Feel,
+  voicing: Voicing,
+  mode: Mode,
+  durationSecs: number,
+  onProgress?: (pct: number) => void,
+): Promise<Blob> {
+  const rendered = await renderToBuffer(profile, feel, voicing, mode, durationSecs, pct => {
+    onProgress?.(pct === 100 ? 95 : pct);
+  });
   const blob = encodeWAV(rendered);
   onProgress?.(100);
   return blob;
